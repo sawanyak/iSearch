@@ -6,6 +6,7 @@ import { config } from './config.js';
 import { query } from './db.js';
 import { authRouter } from './routes/auth.js';
 import { profileRouter } from './routes/profile.js';
+import { directoryRouter } from './routes/directory.js';
 import { csrfGuard } from './middleware/security.js';
 
 export function createApp() {
@@ -18,6 +19,7 @@ export function createApp() {
   app.use('/api/v1', csrfGuard);
   app.use('/api/v1/auth', authRouter);
   app.use('/api/v1/profile', profileRouter);
+  app.use('/api/v1', directoryRouter);
 
   app.get('/api/v1/health', async (_req, res) => {
     try {

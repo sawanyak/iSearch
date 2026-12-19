@@ -23,3 +23,27 @@ export type Profile = {
   digest_frequency: 'instant' | 'daily'; match_threshold: number;
 };
 export type Me = { id: number; email: string; is_admin: boolean; onboarded: boolean };
+
+export type Job = {
+  id: number; title: string; location: string | null; work_mode: 'onsite' | 'hybrid' | 'remote' | null;
+  job_type: string | null; level: string | null; skills: string[]; apply_url: string; posted_at: string | null;
+  first_seen_at: string; last_seen_at: string; company_id: number; company_name: string; company_slug: string;
+};
+export type JobDetail = Job & { status: 'active' | 'expired'; description: string | null; valid_through: string | null; company_website: string | null; company_hq: string | null };
+export type Company = {
+  id: number; name: string; slug: string; website: string | null; careers_url: string | null; headquarters: string | null;
+  industries: string[]; verified: boolean; open_jobs: number;
+};
+export type CompanyDetail = Omit<Company, 'open_jobs'> & {
+  description: string | null; size: string | null; founded_year: number | null; tech_stack: string[]; jobs: Job[];
+};
+export type Page<T> = { items: T[]; total: number; page: number; limit: number };
+
+// Only ever link out to http(s) URLs, whatever the data says.
+export const safeUrl = (u: string | null | undefined) => (u && /^https?:\/\//i.test(u) ? u : null);
+
+export function timeAgo(iso: string | null) {
+  if (!iso) return '';
+  const d = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+  return d <= 0 ? 'Today' : d === 1 ? '1 day ago' : d < 30 ? `${d} days ago` : `${Math.floor(d / 30)} mo ago`;
+}

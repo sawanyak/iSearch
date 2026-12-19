@@ -21,12 +21,12 @@ export default function Layout() {
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
           <div className="flex items-center gap-6">
             <Logo />
-            {me && (
-              <nav className="flex gap-1">
-                <NavLink to="/dashboard" className={link}>Dashboard</NavLink>
-                <NavLink to="/settings" className={link}>Profile</NavLink>
-              </nav>
-            )}
+            <nav className="flex gap-1">
+              {me && <NavLink to="/dashboard" className={link}>Dashboard</NavLink>}
+              <NavLink to="/jobs" className={link}>Jobs</NavLink>
+              <NavLink to="/companies" className={link}>Companies</NavLink>
+              {me && <NavLink to="/settings" className={link}>Profile</NavLink>}
+            </nav>
           </div>
           <div className="flex items-center gap-2">
             {me ? (

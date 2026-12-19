@@ -5,6 +5,10 @@ import Landing from './pages/Landing';
 import AuthPage from './pages/AuthPage';
 import ProfilePage from './pages/Profile';
 import Dashboard from './pages/Dashboard';
+import Jobs from './pages/Jobs';
+import JobDetailPage from './pages/JobDetail';
+import Companies from './pages/Companies';
+import CompanyDetailPage from './pages/CompanyDetail';
 import type { ReactElement } from 'react';
 
 function Private({ children, needOnboarded = true }: { children: ReactElement; needOnboarded?: boolean }) {
@@ -24,6 +28,10 @@ export default function App() {
             <Route path="/" element={<Landing />} />
             <Route path="/login" element={<AuthPage mode="login" />} />
             <Route path="/register" element={<AuthPage mode="register" />} />
+            <Route path="/jobs" element={<Jobs />} />
+            <Route path="/jobs/:id" element={<JobDetailPage />} />
+            <Route path="/companies" element={<Companies />} />
+            <Route path="/companies/:slug" element={<CompanyDetailPage />} />
             <Route path="/onboarding" element={<Private needOnboarded={false}><ProfilePage onboarding /></Private>} />
             <Route path="/dashboard" element={<Private><Dashboard /></Private>} />
             <Route path="/settings" element={<Private><ProfilePage /></Private>} />

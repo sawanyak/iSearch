@@ -23,7 +23,7 @@ export default function Landing() {
         </p>
         <div className="mt-8 flex justify-center gap-3">
           <Link to="/register" className="btn-primary px-6 py-3 text-base">Create your profile</Link>
-          <Link to="/login" className="btn-ghost px-6 py-3 text-base">I have an account</Link>
+          <Link to="/jobs" className="btn-ghost px-6 py-3 text-base">Browse jobs</Link>
         </div>
       </section>
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

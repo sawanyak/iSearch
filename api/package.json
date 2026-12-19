@@ -11,10 +11,13 @@
     "migrate": "node-pg-migrate -m migrations --migration-file-language sql",
     "migrate:up": "node --env-file=.env ./node_modules/.bin/node-pg-migrate up -m migrations",
     "seed": "tsx src/scripts/seedCompanies.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "seed:demo": "tsx src/scripts/seedDemoJobs.ts",
+    "ingest": "tsx src/scripts/ingest.ts"
   },
   "dependencies": {
     "argon2": "^0.45.3",
+    "cheerio": "^1.2.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
@@ -25,6 +28,7 @@
     "nodemailer": "^10.6.8",
     "pg": "^8.23.1",
     "pg-boss": "^12.43.0",
+    "robots-parser": "^3.1.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {
