@@ -4,6 +4,9 @@ import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import { config } from './config.js';
 import { query } from './db.js';
+import { authRouter } from './routes/auth.js';
+import { profileRouter } from './routes/profile.js';
+import { csrfGuard } from './middleware/security.js';
 
 export function createApp() {
   const app = express();
@@ -11,6 +14,10 @@ export function createApp() {
   app.use(cors({ origin: config.WEB_ORIGIN, credentials: true }));
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
+
+  app.use('/api/v1', csrfGuard);
+  app.use('/api/v1/auth', authRouter);
+  app.use('/api/v1/profile', profileRouter);
 
   app.get('/api/v1/health', async (_req, res) => {
     try {
