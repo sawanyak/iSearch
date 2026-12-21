@@ -167,7 +167,7 @@ describe('notification and feed routes', () => {
     userIds.push(reg.body.id);
     return { agent, id: reg.body.id as number, email };
   }
-  const profileBody = { full_name: 'Route User', university: null, graduation_year: 2027, experience_level: 'intern', roles: ['backend developer'], skills: ['node.js', 'sql'],
+  const profileBody = { full_name: 'Route User', university: null, graduation_year: 2027, roles: ['backend developer'], skills: ['node.js', 'sql'],
     locations: ['colombo'], work_modes: ['hybrid'], job_types: ['internship'], notify_in_app: true, notify_email: true, digest_frequency: 'instant', match_threshold: 60 };
 
   it('requires login', async () => {

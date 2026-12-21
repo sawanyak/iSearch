@@ -49,7 +49,7 @@ One repo, three folders: `web/`, `api/` (includes the worker as a separate entry
 ## 4. Data model
 
 - `users` (id, email, password_hash, email_verified, created_at)
-- `profiles` (user_id, full_name, university, graduation_year, experience_level, work_modes[], job_types[], locations[], notify_channel, digest_frequency)
+- `profiles` (user_id, full_name, university, graduation_year, work_modes[], job_types[], locations[], notify_channel, digest_frequency)
 - `profile_roles` / `profile_skills` (many-to-many with `roles` and `skills` lookup tables)
 - `companies` (id, name, slug, website, careers_url, description, size, founded_year, headquarters, industries[], tech_stack[], logo_url, verified, active)
 - `company_sources` (id, company_id, type [`greenhouse`|`lever`|`workable`|`jsonld`|`rss`], url, robots_allowed, last_checked_at, last_status, enabled)

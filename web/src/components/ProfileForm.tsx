@@ -7,7 +7,7 @@ const SKILLS = ['javascript', 'typescript', 'react', 'node.js', 'python', 'java'
 const LOCATIONS = ['colombo', 'malabe', 'kandy', 'jaffna', 'galle', 'remote'];
 
 export const emptyProfile: Profile = {
-  full_name: '', university: '', graduation_year: null, experience_level: 'intern', roles: [], skills: [], locations: [],
+  full_name: '', university: '', graduation_year: null, roles: [], skills: [], locations: [],
   work_modes: [], job_types: [], notify_in_app: true, notify_email: true, digest_frequency: 'instant', match_threshold: 60,
 };
 
@@ -41,9 +41,6 @@ export default function ProfileForm({ initial, onSaved, submitLabel }: {
           <div><label className="label" htmlFor="gy">Graduation year</label>
             <input id="gy" className="input" type="number" min={2000} max={2100} value={p.graduation_year ?? ''}
               onChange={(e) => set('graduation_year', e.target.value ? Number(e.target.value) : null)} /></div>
-          <div><span className="label">I am looking for</span>
-            <ToggleGroup single value={[p.experience_level]} onChange={(v) => set('experience_level', v[0] as Profile['experience_level'])}
-              options={[{ value: 'intern', label: 'Internship' }, { value: 'graduate', label: 'Graduate' }, { value: 'junior', label: 'Junior' }]} /></div>
         </div>
       </section>
 

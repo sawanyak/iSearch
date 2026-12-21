@@ -18,7 +18,7 @@ export async function api<T = any>(path: string, opts: { method?: string; body?:
 
 export type Profile = {
   full_name: string | null; university: string | null; graduation_year: number | null;
-  experience_level: 'intern' | 'graduate' | 'junior'; roles: string[]; skills: string[]; locations: string[];
+  roles: string[]; skills: string[]; locations: string[];
   work_modes: string[]; job_types: string[]; notify_in_app: boolean; notify_email: boolean;
   digest_frequency: 'instant' | 'daily'; match_threshold: number;
 };

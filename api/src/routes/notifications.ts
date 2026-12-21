@@ -57,7 +57,7 @@ recommendedRouter.use(requireAuth);
 
 recommendedRouter.get('/', async (req, res) => {
   const prof = await query(
-    `select roles, skills, locations, work_modes, job_types, experience_level, match_threshold from profiles where user_id = $1`, [req.userId]);
+    `select roles, skills, locations, work_modes, job_types, match_threshold from profiles where user_id = $1`, [req.userId]);
   const p = prof.rows[0];
   if (!p || !p.roles.length) return res.json({ items: [], needsProfile: true });
   const jobs = await query(

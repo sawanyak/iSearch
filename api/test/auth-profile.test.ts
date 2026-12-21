@@ -6,7 +6,7 @@ import { pool, query } from '../src/db.js';
 const app = createApp();
 const email = `t${Date.now()}@example.com`;
 const goodProfile = {
-  full_name: 'Test User', university: 'UoM', graduation_year: 2027, experience_level: 'intern',
+  full_name: 'Test User', university: 'UoM', graduation_year: 2027,
   roles: ['Backend Developer', 'backend developer'], skills: ['Node.js', 'SQL'], locations: ['Colombo'],
   work_modes: ['hybrid'], job_types: ['internship'], notify_in_app: true, notify_email: true,
   digest_frequency: 'daily', match_threshold: 70,
@@ -62,6 +62,13 @@ describe('auth', () => {
     expect(r.body.skills).toEqual(['node.js', 'sql']);
     expect((await agent.get('/api/v1/auth/me')).body.onboarded).toBe(true);
     expect((await agent.get('/api/v1/profile')).body.match_threshold).toBe(70);
+  });
+
+  it('no longer has an experience level: it is not returned, and an old client sending it is not an error', async () => {
+    const r = await agent.put('/api/v1/profile').send({ ...goodProfile, experience_level: 'graduate' });
+    expect(r.status).toBe(200);
+    expect(r.body).not.toHaveProperty('experience_level');
+    expect(await agent.get('/api/v1/profile').then((x) => x.body)).not.toHaveProperty('experience_level');
   });
 
   it('logs out and logs back in', async () => {

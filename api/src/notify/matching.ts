@@ -3,7 +3,6 @@
 // Unknown data on either side gets a neutral (partial) score rather than zero, so sparse postings aren't buried.
 export type MatchProfile = {
   roles: string[]; skills: string[]; locations: string[]; work_modes: string[]; job_types: string[];
-  experience_level?: string;
 };
 export type MatchJob = {
   title: string; normalized_role: string | null; skills: string[]; location: string | null;

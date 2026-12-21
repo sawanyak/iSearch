@@ -7,7 +7,7 @@ type ProfileRow = MatchProfile & { user_id: number; notify_in_app: boolean; noti
 type JobRow = MatchJob & { id: number };
 
 const JOB_COLS = 'j.id, j.title, j.normalized_role, j.skills, j.location, j.work_mode, j.job_type, j.level';
-const PROFILE_SQL = `select p.user_id, u.email, p.roles, p.skills, p.locations, p.work_modes, p.job_types, p.experience_level,
+const PROFILE_SQL = `select p.user_id, u.email, p.roles, p.skills, p.locations, p.work_modes, p.job_types,
   p.notify_in_app, p.notify_email, p.match_threshold
   from profiles p join users u on u.id = p.user_id where cardinality(p.roles) > 0`;
 
