@@ -12,6 +12,9 @@ const schema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   MAIL_FROM: z.string().default('iSearch <no-reply@isearch.local>'),
+  // How many reverse proxies sit in front of the API (0 = none, the API sees clients directly). Needed so rate limits
+  // count real client addresses. Set it too high and clients can fake their address, too low and everyone shares one limit.
+  TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
   RATE_LIMIT_PER_MIN: z.coerce.number().int().min(10).default(600),
   CRAWLER_USER_AGENT: z.string().default('iSearchBot/0.1'),
 });

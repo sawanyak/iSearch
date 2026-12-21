@@ -80,13 +80,14 @@ export default function Tracker() {
         </div>
       ) : (
         <div className="-mx-4 mt-6 overflow-x-auto px-4 pb-4">
-          <div className="grid min-w-[1080px] grid-cols-6 gap-3">
+          {/* Phones: columns stack, and empty ones are hidden. From md up it is a six-column board that scrolls sideways if needed. */}
+          <div className="grid grid-cols-1 gap-3 md:min-w-[1080px] md:grid-cols-6">
             {APP_STATUSES.map((s) => (
               <section key={s} aria-label={STATUS_LABEL[s]}
                 onDragOver={(e) => { if (dragId) { e.preventDefault(); setDropOn(s); } }}
                 onDragLeave={() => setDropOn((d) => (d === s ? null : d))}
                 onDrop={(e) => { e.preventDefault(); const a = items.find((x) => x.id === dragId); setDropOn(null); setDragId(null); if (a) move(a, s); }}
-                className={`rounded-xl p-2 ${COLUMN_TONE[s]} ${dropOn === s ? 'ring-2 ring-brand-500' : ''}`}>
+                className={`rounded-xl p-2 ${COLUMN_TONE[s]} ${dropOn === s ? 'ring-2 ring-brand-500' : ''} ${byStatus(s).length === 0 ? 'hidden md:block' : ''}`}>
                 <h2 className="flex items-center justify-between px-1 py-1 text-sm font-semibold text-slate-700">
                   {STATUS_LABEL[s]} <span className="rounded-full bg-white px-2 text-xs text-slate-500">{byStatus(s).length}</span>
                 </h2>
@@ -257,7 +258,7 @@ function DetailDialog({ id, onClose, onChanged }: { id: number; onClose: () => v
         <div className="flex items-center justify-between border-t border-slate-100 pt-3">
           {confirmDelete ? (
             <span className="flex items-center gap-2 text-sm">Delete this application and its history?
-              <button className="rounded-lg bg-red-600 px-3 py-1.5 font-medium text-white" onClick={remove}>Delete</button>
+              <button className="rounded-lg bg-red-600 px-3 py-1.5 font-medium text-on-brand" onClick={remove}>Delete</button>
               <button className="btn-ghost" onClick={() => setConfirmDelete(false)}>Keep</button></span>
           ) : <button className="text-sm text-red-600 hover:underline" onClick={() => setConfirmDelete(true)}>Delete…</button>}
           <button className="btn-primary" onClick={onClose}>Done</button>

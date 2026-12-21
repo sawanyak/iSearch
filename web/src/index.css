@@ -7,12 +7,56 @@
   --color-brand-500: #6366f1;
   --color-brand-600: #4f46e5;
   --color-brand-700: #4338ca;
+  /* Text on a brand or red button. Unlike "white" it does not flip in dark mode. */
+  --color-on-brand: #ffffff;
 }
+
+/*
+ * Dark mode. Tailwind colours are CSS variables, so the dark theme swaps the palette once here instead of
+ * every component carrying dark: variants. "white" is the surface colour (cards, inputs), slate-50 the page.
+ * The theme is set on <html data-theme="..."> by a tiny script in index.html and the toggle in the header.
+ */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-white: #111827;
+  --color-slate-50: #0b1120;
+  --color-slate-100: #1e293b;
+  --color-slate-200: #2b3649;
+  --color-slate-300: #475569;
+  --color-slate-400: #64748b;
+  --color-slate-500: #94a3b8;
+  --color-slate-600: #b6c2d3;
+  --color-slate-700: #d3dbe6;
+  --color-slate-800: #e5eaf1;
+  --color-slate-900: #f4f6fa;
+  --color-brand-50: #1e1b4b;
+  --color-brand-100: #312e81;
+  --color-brand-500: #818cf8;
+  --color-brand-600: #818cf8;
+  --color-brand-700: #a5b4fc;
+  --color-emerald-50: #052e22;
+  --color-emerald-700: #6ee7b7;
+  --color-amber-50: #33240a;
+  --color-amber-100: #4a3510;
+  --color-amber-200: #6b4e12;
+  --color-amber-800: #fcd34d;
+  --color-amber-900: #fde68a;
+  --color-red-50: #3b1219;
+  --color-red-600: #f87171;
+  --color-red-700: #fca5a5;
+}
+/* Solid buttons keep a strong background in dark mode so their white text stays readable. */
+:root[data-theme="dark"] .btn-primary { background-color: #4f46e5; }
+:root[data-theme="dark"] .btn-primary:hover { background-color: #4338ca; }
 
 body { @apply bg-slate-50 text-slate-900 antialiased; }
 @utility input { @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100; }
-@utility btn { @apply inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50; }
-@utility btn-primary { @apply btn bg-brand-600 text-white shadow-sm hover:bg-brand-700; }
+@utility btn { @apply inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500; }
+@utility btn-primary { @apply btn bg-brand-600 text-on-brand shadow-sm hover:bg-brand-700; }
 @utility btn-ghost { @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-50; }
 @utility card { @apply rounded-2xl border border-slate-200 bg-white p-6 shadow-sm; }
 @utility label { @apply mb-1.5 block text-sm font-medium text-slate-700; }
+
+/* Keyboard users get a visible focus ring on links and plain buttons too. */
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

@@ -13,8 +13,10 @@ import { adminRouter } from './routes/admin.js';
 import { applicationsRouter } from './routes/applications.js';
 import { csrfGuard } from './middleware/security.js';
 
-export function createApp(opts: { ratePerMin?: number; log?: boolean } = {}) {
+export function createApp(opts: { ratePerMin?: number; log?: boolean; trustProxy?: number } = {}) {
   const app = express();
+  const hops = opts.trustProxy ?? config.TRUST_PROXY;
+  if (hops > 0) app.set('trust proxy', hops);
   app.use(helmet());
   app.use(cors({ origin: config.WEB_ORIGIN, credentials: true }));
 

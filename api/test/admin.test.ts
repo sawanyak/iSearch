@@ -250,6 +250,20 @@ describe('hardening', () => {
     expect(codes.slice(5)).toEqual([429, 429]);
   });
 
+  it('cannot be tricked into a fresh rate limit by a forged X-Forwarded-For when no proxy is trusted', async () => {
+    const direct = createApp({ ratePerMin: 2, trustProxy: 0 });
+    const codes: number[] = [];
+    for (const ip of ['1.1.1.1', '2.2.2.2', '3.3.3.3']) codes.push((await request(direct).get('/api/v1/health').set('X-Forwarded-For', ip)).status);
+    expect(codes).toEqual([200, 200, 429]);
+  });
+
+  it('counts each real client separately behind a trusted proxy', async () => {
+    const proxied = createApp({ ratePerMin: 2, trustProxy: 1 });
+    const hit = async (ip: string) => (await request(proxied).get('/api/v1/health').set('X-Forwarded-For', ip)).status;
+    expect([await hit('1.1.1.1'), await hit('1.1.1.1'), await hit('1.1.1.1')]).toEqual([200, 200, 429]);
+    expect(await hit('2.2.2.2')).toBe(200); // a different client is not punished for the first one
+  });
+
   it('sends security headers and does not advertise the framework', async () => {
     const r = await request(app).get('/api/v1/health');
     expect(r.headers['x-powered-by']).toBeUndefined();

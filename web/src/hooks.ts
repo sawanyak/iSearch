@@ -15,6 +15,16 @@ export function useUrlFilters(keys: string[]) {
   return { values, set, page: Number(sp.get('page') ?? 1) || 1 };
 }
 
+const DEFAULT_TITLE = 'iSearch | Jobs for Sri Lankan IT undergraduates';
+/** Sets the browser tab title while a page is showing. Pass nothing to leave it alone. */
+export function useTitle(title?: string | null) {
+  useEffect(() => {
+    if (!title) return;
+    document.title = `${title} | iSearch`;
+    return () => { document.title = DEFAULT_TITLE; };
+  }, [title]);
+}
+
 export function useFetch<T>(path: string) {
   const [state, setState] = useState<{ data?: T; error?: string; loading: boolean }>({ loading: true });
   useEffect(() => {

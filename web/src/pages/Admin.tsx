@@ -143,18 +143,18 @@ function Sources() {
                   <button className="btn-ghost" onClick={() => showRuns(s.id)}>History</button>
                   {confirm === s.id ? (
                     <span className="flex items-center gap-1 text-sm">Delete and close its jobs?
-                      <button className="rounded-lg bg-red-600 px-3 py-1.5 font-medium text-white" onClick={() => remove(s.id)}>Delete</button>
+                      <button className="rounded-lg bg-red-600 px-3 py-1.5 font-medium text-on-brand" onClick={() => remove(s.id)}>Delete</button>
                       <button className="btn-ghost" onClick={() => setConfirm(null)}>Keep</button></span>
                   ) : <button className="text-sm text-red-600 hover:underline" onClick={() => setConfirm(s.id)}>Delete…</button>}
                 </div>
               </div>
               {runsOf?.id === s.id && (
-                <table className="mt-3 w-full text-left text-sm">
+                <div className="mt-3 overflow-x-auto"><table className="w-full min-w-[480px] text-left text-sm">
                   <thead className="text-slate-500"><tr><th className="py-1">When</th><th>Found</th><th>New</th><th>Updated</th><th>Expired</th><th>Result</th></tr></thead>
                   <tbody>{runsOf.runs.length === 0 ? <tr><td colSpan={6} className="py-2 text-slate-500">Never fetched.</td></tr> : runsOf.runs.map((r) => (
                     <tr key={r.id} className="border-t border-slate-100"><td className="py-1">{new Date(r.started_at).toLocaleString()}</td><td>{r.found}</td><td>{r.new_jobs}</td><td>{r.updated}</td><td>{r.expired}</td>
                       <td className={r.error ? 'text-red-600' : 'text-emerald-700'}>{r.error ?? 'OK'}</td></tr>))}</tbody>
-                </table>
+                </table></div>
               )}
             </div>
           ))}

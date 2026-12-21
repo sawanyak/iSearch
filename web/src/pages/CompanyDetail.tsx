@@ -1,11 +1,12 @@
 import { Link, useParams } from 'react-router-dom';
 import { safeUrl, type CompanyDetail } from '../api';
-import { useFetch } from '../hooks';
+import { useFetch, useTitle } from '../hooks';
 import { Badge, Empty, Initials, JobCard } from '../components/ui';
 
 export default function CompanyDetailPage() {
   const { slug } = useParams();
   const { data: c, loading, error } = useFetch<CompanyDetail>(`/companies/${slug}`);
+  useTitle(c?.name);
   if (loading) return <p className="text-slate-500">Loading…</p>;
   if (error || !c) return <div className="card text-center"><p className="font-semibold">Company not found</p><Link to="/companies" className="mt-2 inline-block text-brand-600">Back to companies</Link></div>;
   const site = safeUrl(c.website), careers = safeUrl(c.careers_url);

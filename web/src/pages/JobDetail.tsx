@@ -1,12 +1,13 @@
 import { Link, useParams } from 'react-router-dom';
 import { safeUrl, timeAgo, type JobDetail } from '../api';
-import { useFetch } from '../hooks';
+import { useFetch, useTitle } from '../hooks';
 import { Badge, Initials, label } from '../components/ui';
 import TrackButton from '../components/TrackButton';
 
 export default function JobDetailPage() {
   const { id } = useParams();
   const { data: j, loading, error } = useFetch<JobDetail>(`/jobs/${id}`);
+  useTitle(j ? `${j.title} at ${j.company_name}` : null);
   if (loading) return <p className="text-slate-500">Loading…</p>;
   if (error || !j) return <div className="card text-center"><p className="font-semibold">Job not found</p><Link to="/jobs" className="mt-2 inline-block text-brand-600">Back to jobs</Link></div>;
   const apply = safeUrl(j.apply_url);
