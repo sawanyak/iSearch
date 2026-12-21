@@ -65,3 +65,17 @@ export type Application = {
   created_at: string; updated_at: string; job_status: 'active' | 'expired' | null; company_slug: string | null;
 };
 export type ApplicationDetail = Application & { events: { status: AppStatus; created_at: string }[] };
+
+export type AdminStats = {
+  users: number; companies: number; verified_companies: number; companies_with_sources: number; active_jobs: number; demo_jobs: number;
+  sources: number; disabled_sources: number; failing_sources: number; last_run_at: string | null;
+};
+export type AdminSource = {
+  id: number; company_id: number; company_name: string; company_slug: string; type: string; url: string; enabled: boolean;
+  robots_allowed: boolean | null; last_checked_at: string | null; last_status: string | null; active_jobs: number;
+};
+export type AdminCompany = {
+  id: number; name: string; slug: string; website: string | null; careers_url: string | null; headquarters: string | null;
+  description: string | null; verified: boolean; active: boolean; source: string | null; review_note: string | null; sources: number; active_jobs: number;
+};
+export type AdminRun = { id: number; started_at: string; finished_at: string | null; found: number; new_jobs: number; updated: number; expired: number; error: string | null };

@@ -11,6 +11,7 @@ import Companies from './pages/Companies';
 import CompanyDetailPage from './pages/CompanyDetail';
 import Notifications from './pages/Notifications';
 import Tracker from './pages/Tracker';
+import Admin from './pages/Admin';
 import { ForgotPassword, ResetPassword, Unsubscribe } from './pages/PasswordPages';
 import type { ReactElement } from 'react';
 
@@ -20,6 +21,12 @@ function Private({ children, needOnboarded = true }: { children: ReactElement; n
   if (!me) return <Navigate to="/login" replace />;
   if (needOnboarded && !me.onboarded) return <Navigate to="/onboarding" replace />;
   return children;
+}
+
+// The server enforces admin rights on every call; this only keeps everyone else from seeing an empty page.
+function AdminOnly({ children }: { children: ReactElement }) {
+  const { me } = useAuth();
+  return me?.is_admin ? children : <Navigate to="/dashboard" replace />;
 }
 
 export default function App() {
@@ -38,6 +45,7 @@ export default function App() {
             <Route path="/forgot" element={<ForgotPassword />} />
             <Route path="/reset" element={<ResetPassword />} />
             <Route path="/unsubscribe" element={<Unsubscribe />} />
+            <Route path="/admin" element={<Private><AdminOnly><Admin /></AdminOnly></Private>} />
             <Route path="/tracker" element={<Private><Tracker /></Private>} />
             <Route path="/notifications" element={<Private><Notifications /></Private>} />
             <Route path="/onboarding" element={<Private needOnboarded={false}><ProfilePage onboarding /></Private>} />

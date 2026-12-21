@@ -22,11 +22,12 @@ export function setSession(res: Response, userId: number) {
 
 export const clearSession = (res: Response) => res.clearCookie(COOKIE, { path: '/' });
 
-export function readSession(token: string | undefined): number | null {
+/** The person a token belongs to and when it was issued (seconds), or null if it is missing, forged or expired. */
+export function readSession(token: string | undefined): { id: number; iat: number } | null {
   if (!token) return null;
   try {
-    const p = jwt.verify(token, config.JWT_SECRET) as { sub: string };
-    return Number(p.sub);
+    const p = jwt.verify(token, config.JWT_SECRET) as { sub: string; iat: number };
+    return { id: Number(p.sub), iat: p.iat };
   } catch {
     return null;
   }

@@ -47,7 +47,6 @@ authRouter.post('/logout', (_req, res) => { clearSession(res); res.status(204).e
 
 authRouter.get('/me', requireAuth, async (req, res) => {
   const { rows } = await query('select id, email, is_admin from users where id = $1', [req.userId]);
-  if (!rows[0]) { clearSession(res); return res.status(401).json({ error: 'Not signed in' }); }
   const prof = await query('select (full_name is not null and cardinality(roles) > 0) as onboarded from profiles where user_id = $1', [req.userId]);
   res.json({ ...rows[0], onboarded: !!prof.rows[0]?.onboarded });
 });
@@ -79,7 +78,8 @@ authRouter.post('/reset', limiter, async (req, res) => {
   const t = await query<{ id: number; user_id: number }>(
     'select id, user_id from password_resets where token_hash = $1 and used_at is null and expires_at > now()', [sha(p.data.token)]);
   if (!t.rows[0]) return res.status(400).json({ error: 'This reset link is invalid or has expired. Request a new one.' });
-  await query('update users set password_hash = $2 where id = $1', [t.rows[0].user_id, await hashPassword(p.data.password)]);
+  // Node's clock, not the database's: the new session token below is stamped with Node's clock, and the two are compared.
+  await query('update users set password_hash = $2, password_changed_at = $3 where id = $1', [t.rows[0].user_id, await hashPassword(p.data.password), new Date()]);
   await query('delete from password_resets where user_id = $1', [t.rows[0].user_id]);
   setSession(res, t.rows[0].user_id);
   res.json({ ok: true });

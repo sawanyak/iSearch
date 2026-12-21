@@ -28,6 +28,7 @@ export default function Layout() {
               <NavLink to="/jobs" className={link}>Jobs</NavLink>
               <NavLink to="/companies" className={link}>Companies</NavLink>
               {me && <NavLink to="/settings" className={link}>Profile</NavLink>}
+              {me?.is_admin && <NavLink to="/admin" className={link}>Admin</NavLink>}
             </nav>
           </div>
           <div className="flex items-center gap-2">

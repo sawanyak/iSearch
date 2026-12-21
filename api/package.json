@@ -13,7 +13,8 @@
     "seed": "tsx src/scripts/seedCompanies.ts",
     "test": "vitest run",
     "seed:demo": "tsx src/scripts/seedDemoJobs.ts",
-    "ingest": "tsx src/scripts/ingest.ts"
+    "ingest": "tsx src/scripts/ingest.ts",
+    "make-admin": "tsx src/scripts/makeAdmin.ts"
   },
   "dependencies": {
     "argon2": "^0.45.3",
