@@ -19,7 +19,9 @@ export function csrfGuard(req: Request, res: Response, next: NextFunction) {
   if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
   const origin = req.headers.origin;
   if (origin && origin !== config.WEB_ORIGIN) return res.status(403).json({ error: 'Bad origin' });
-  if (req.headers['content-length'] !== '0' && !req.is('application/json'))
-    return res.status(415).json({ error: 'JSON required' });
+  // Only requests that carry a body need to be JSON. Bodiless ones (a DELETE, a POST with nothing to say) have no
+  // Content-Length header or a zero one.
+  const hasBody = Number(req.headers['content-length'] ?? 0) > 0 || req.headers['transfer-encoding'] !== undefined;
+  if (hasBody && !req.is('application/json')) return res.status(415).json({ error: 'JSON required' });
   next();
 }

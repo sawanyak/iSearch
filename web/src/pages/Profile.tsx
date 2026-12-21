@@ -18,7 +18,7 @@ export default function ProfilePage({ onboarding }: { onboarding?: boolean }) {
       <p className="mb-6 mt-2 text-slate-600">{onboarding ? 'This is how we match jobs to you. You can change it any time.' : 'Changes apply to future matches.'}</p>
       {saved && <p role="status" className="mb-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">Profile saved.</p>}
       <ProfileForm initial={profile} submitLabel={onboarding ? 'Save and continue' : 'Save changes'}
-        onSaved={async (p) => { setProfile(p); await refresh(); if (onboarding) nav('/dashboard'); else { setSaved(true); window.scrollTo({ top: 0 }); } }} />
+        onSaved={async (p) => { setProfile(p); await refresh(); window.dispatchEvent(new Event('notifications-changed')); if (onboarding) nav('/dashboard'); else { setSaved(true); window.scrollTo({ top: 0 }); } }} />
     </div>
   );
 }

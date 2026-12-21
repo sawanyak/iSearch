@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth';
+import NotificationBell from './NotificationBell';
 
 export function Logo() {
   return (
@@ -23,6 +24,7 @@ export default function Layout() {
             <Logo />
             <nav className="flex gap-1">
               {me && <NavLink to="/dashboard" className={link}>Dashboard</NavLink>}
+              {me && <NavLink to="/tracker" className={link}>Tracker</NavLink>}
               <NavLink to="/jobs" className={link}>Jobs</NavLink>
               <NavLink to="/companies" className={link}>Companies</NavLink>
               {me && <NavLink to="/settings" className={link}>Profile</NavLink>}
@@ -31,7 +33,8 @@ export default function Layout() {
           <div className="flex items-center gap-2">
             {me ? (
               <>
-                <span className="hidden text-sm text-slate-500 sm:inline">{me.email}</span>
+                <NotificationBell />
+                <span className="hidden text-sm text-slate-500 md:inline">{me.email}</span>
                 <button className="btn-ghost" onClick={async () => { await logout(); nav('/'); }}>Log out</button>
               </>
             ) : (

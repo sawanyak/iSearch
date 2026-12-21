@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { query } from '../db.js';
 import { requireAuth } from '../middleware/security.js';
+import { backfillForUser } from '../notify/pipeline.js';
 
 export const profileRouter = Router();
 profileRouter.use(requireAuth);
@@ -43,5 +44,7 @@ profileRouter.put('/', async (req, res) => {
      where user_id=$1 returning ${COLS}`,
     [req.userId, d.full_name, d.university, d.graduation_year ?? null, d.experience_level, d.roles, d.skills,
      d.locations, d.work_modes, d.job_types, d.notify_in_app, d.notify_email, d.digest_frequency, d.match_threshold]);
+  // Show current matches straight away. A failure here must not fail the save.
+  await backfillForUser(req.userId!).catch((e) => console.error('backfill failed:', e.message));
   res.json(rows[0]);
 });

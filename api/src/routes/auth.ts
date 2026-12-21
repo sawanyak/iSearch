@@ -3,7 +3,10 @@ import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
 import { query } from '../db.js';
 import { clearSession, hashPassword, setSession, verifyPassword } from '../auth.js';
+import { createHash, randomBytes } from 'node:crypto';
 import { requireAuth } from '../middleware/security.js';
+import { sendMail } from '../notify/mail.js';
+import { resetEmail } from '../notify/templates.js';
 
 export const authRouter = Router();
 
@@ -47,4 +50,37 @@ authRouter.get('/me', requireAuth, async (req, res) => {
   if (!rows[0]) { clearSession(res); return res.status(401).json({ error: 'Not signed in' }); }
   const prof = await query('select (full_name is not null and cardinality(roles) > 0) as onboarded from profiles where user_id = $1', [req.userId]);
   res.json({ ...rows[0], onboarded: !!prof.rows[0]?.onboarded });
+});
+
+// ---- Password reset ----
+const sha = (t: string) => createHash('sha256').update(t).digest('hex');
+const forgotLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 5, standardHeaders: true, legacyHeaders: false });
+
+authRouter.post('/forgot', forgotLimiter, async (req, res) => {
+  const p = z.object({ email: z.string().trim().toLowerCase().email().max(254) }).safeParse(req.body);
+  // Same answer whether or not the account exists, so this can't be used to discover who has an account.
+  res.json({ ok: true });
+  if (!p.success) return;
+  try {
+    const u = await query<{ id: number }>('select id from users where email = $1', [p.data.email]);
+    if (!u.rows[0]) return;
+    const token = randomBytes(32).toString('hex');
+    await query('delete from password_resets where user_id = $1 and used_at is null', [u.rows[0].id]);
+    await query(`insert into password_resets (user_id, token_hash, expires_at) values ($1,$2, now() + interval '1 hour')`, [u.rows[0].id, sha(token)]);
+    await sendMail(resetEmail(p.data.email, token));
+  } catch (e: any) {
+    console.error('password reset email failed:', e?.message ?? e);
+  }
+});
+
+authRouter.post('/reset', limiter, async (req, res) => {
+  const p = z.object({ token: z.string().min(20).max(200), password: creds.shape.password }).safeParse(req.body);
+  if (!p.success) return res.status(400).json({ error: p.error.issues[0].message });
+  const t = await query<{ id: number; user_id: number }>(
+    'select id, user_id from password_resets where token_hash = $1 and used_at is null and expires_at > now()', [sha(p.data.token)]);
+  if (!t.rows[0]) return res.status(400).json({ error: 'This reset link is invalid or has expired. Request a new one.' });
+  await query('update users set password_hash = $2 where id = $1', [t.rows[0].user_id, await hashPassword(p.data.password)]);
+  await query('delete from password_resets where user_id = $1', [t.rows[0].user_id]);
+  setSession(res, t.rows[0].user_id);
+  res.json({ ok: true });
 });

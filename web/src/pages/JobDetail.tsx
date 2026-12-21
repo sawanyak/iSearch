@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import { safeUrl, timeAgo, type JobDetail } from '../api';
 import { useFetch } from '../hooks';
 import { Badge, Initials, label } from '../components/ui';
+import TrackButton from '../components/TrackButton';
 
 export default function JobDetailPage() {
   const { id } = useParams();
@@ -29,7 +30,10 @@ export default function JobDetailPage() {
         </div>
         {j.description && <p className="whitespace-pre-line text-slate-700">{j.description}</p>}
         {j.skills.length > 0 && <div><h2 className="mb-2 text-sm font-semibold">Skills</h2><div className="flex flex-wrap gap-1.5">{j.skills.map((s) => <Badge key={s}>{s}</Badge>)}</div></div>}
-        {apply && <a href={apply} target="_blank" rel="noopener noreferrer" className="btn-primary">Apply on company site ↗</a>}
+        <div className="flex flex-wrap items-center gap-3">
+          {apply && <a href={apply} target="_blank" rel="noopener noreferrer" className="btn-primary">Apply on company site ↗</a>}
+          <TrackButton jobId={j.id} />
+        </div>
         <p className="text-xs text-slate-400">You will leave iSearch to apply. Last checked {timeAgo(j.last_seen_at).toLowerCase()}.</p>
       </div>
     </div>

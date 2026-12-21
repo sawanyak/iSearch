@@ -47,3 +47,21 @@ export function timeAgo(iso: string | null) {
   const d = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
   return d <= 0 ? 'Today' : d === 1 ? '1 day ago' : d < 30 ? `${d} days ago` : `${Math.floor(d / 30)} mo ago`;
 }
+
+export type Recommended = Job & { score: number; reasons: string[] };
+export type NotificationItem = {
+  id: number; score: number; reasons: string[]; read_at: string | null; created_at: string; job_id: number; title: string;
+  location: string | null; work_mode: string | null; job_type: string | null; job_active: boolean; company_name: string; company_slug: string;
+};
+
+export const APP_STATUSES = ['saved', 'applied', 'interview', 'offer', 'rejected', 'withdrawn'] as const;
+export type AppStatus = (typeof APP_STATUSES)[number];
+export const STATUS_LABEL: Record<AppStatus, string> = {
+  saved: 'Saved', applied: 'Applied', interview: 'Interview', offer: 'Offer', rejected: 'Rejected', withdrawn: 'Withdrawn',
+};
+export type Application = {
+  id: number; job_id: number | null; company_name: string; job_title: string; apply_url: string | null; status: AppStatus;
+  applied_at: string | null; notes: string | null; reminder_at: string | null; reminder_sent_at: string | null;
+  created_at: string; updated_at: string; job_status: 'active' | 'expired' | null; company_slug: string | null;
+};
+export type ApplicationDetail = Application & { events: { status: AppStatus; created_at: string }[] };

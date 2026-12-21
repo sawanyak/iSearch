@@ -34,7 +34,8 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
         <div><label className="label" htmlFor="password">Password</label>
           <input id="password" className="input" type="password" required minLength={8} value={password}
             autoComplete={isReg ? 'new-password' : 'current-password'} onChange={(e) => setPassword(e.target.value)} />
-          {isReg && <p className="mt-1 text-xs text-slate-500">At least 8 characters.</p>}</div>
+          {isReg ? <p className="mt-1 text-xs text-slate-500">At least 8 characters.</p>
+                 : <p className="mt-1 text-right text-xs"><Link className="font-medium text-brand-600" to="/forgot">Forgot password?</Link></p>}</div>
         {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
         <button className="btn-primary w-full" disabled={busy}>{busy ? 'Please wait…' : isReg ? 'Sign up' : 'Log in'}</button>
         <p className="text-center text-sm text-slate-500">

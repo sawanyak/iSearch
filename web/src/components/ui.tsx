@@ -15,7 +15,12 @@ export const Initials = ({ name }: { name: string }) => (
 const labels: Record<string, string> = { onsite: 'On-site', hybrid: 'Hybrid', remote: 'Remote', internship: 'Internship', graduate: 'Graduate', junior: 'Junior', other: 'Other' };
 export const label = (v: string | null) => (v ? labels[v] ?? v : '');
 
-export function JobCard({ job, showCompany = true }: { job: Job; showCompany?: boolean }) {
+export function ScoreBadge({ score }: { score: number }) {
+  const tone = score >= 80 ? 'bg-emerald-50 text-emerald-700' : score >= 60 ? 'bg-brand-50 text-brand-700' : 'bg-amber-50 text-amber-700';
+  return <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${tone}`}>{score}% match</span>;
+}
+
+export function JobCard({ job, showCompany = true, score, reasons }: { job: Job; showCompany?: boolean; score?: number; reasons?: string[] }) {
   const apply = safeUrl(job.apply_url);
   return (
     <div className="card flex flex-col gap-3 transition hover:border-brand-500/40 sm:flex-row sm:items-center">
@@ -27,7 +32,9 @@ export function JobCard({ job, showCompany = true }: { job: Job; showCompany?: b
           {showCompany && job.location && ' · '}{job.location}
           {job.posted_at && ` · ${timeAgo(job.posted_at)}`}
         </p>
+        {reasons && reasons.length > 0 && <p className="mt-1 text-xs text-slate-500">{reasons.join(' · ')}</p>}
         <div className="mt-2 flex flex-wrap gap-1.5">
+          {score !== undefined && <ScoreBadge score={score} />}
           {job.job_type && <Badge tone="brand">{label(job.job_type)}</Badge>}
           {job.work_mode && <Badge>{label(job.work_mode)}</Badge>}
           {job.skills.slice(0, 4).map((s) => <Badge key={s}>{s}</Badge>)}

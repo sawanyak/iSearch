@@ -9,6 +9,9 @@ import Jobs from './pages/Jobs';
 import JobDetailPage from './pages/JobDetail';
 import Companies from './pages/Companies';
 import CompanyDetailPage from './pages/CompanyDetail';
+import Notifications from './pages/Notifications';
+import Tracker from './pages/Tracker';
+import { ForgotPassword, ResetPassword, Unsubscribe } from './pages/PasswordPages';
 import type { ReactElement } from 'react';
 
 function Private({ children, needOnboarded = true }: { children: ReactElement; needOnboarded?: boolean }) {
@@ -32,6 +35,11 @@ export default function App() {
             <Route path="/jobs/:id" element={<JobDetailPage />} />
             <Route path="/companies" element={<Companies />} />
             <Route path="/companies/:slug" element={<CompanyDetailPage />} />
+            <Route path="/forgot" element={<ForgotPassword />} />
+            <Route path="/reset" element={<ResetPassword />} />
+            <Route path="/unsubscribe" element={<Unsubscribe />} />
+            <Route path="/tracker" element={<Private><Tracker /></Private>} />
+            <Route path="/notifications" element={<Private><Notifications /></Private>} />
             <Route path="/onboarding" element={<Private needOnboarded={false}><ProfilePage onboarding /></Private>} />
             <Route path="/dashboard" element={<Private><Dashboard /></Private>} />
             <Route path="/settings" element={<Private><ProfilePage /></Private>} />

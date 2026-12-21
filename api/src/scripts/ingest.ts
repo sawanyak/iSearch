@@ -2,11 +2,13 @@
 //   npm run ingest -- detect [--company <slug>] [--limit N]   find job sources on company sites (obeys robots.txt)
 //   npm run ingest -- add <company-slug> <greenhouse|lever|workable|jsonld> <url>
 //   npm run ingest -- run [--company <slug>] [--source <id>]  fetch jobs from enabled sources
+//   npm run ingest -- digest                                   send the daily digest emails now
 //   npm run ingest -- status                                   show sources and latest run results
 import { pool, query } from '../db.js';
 import { detectCompany } from '../ingest/detect.js';
 import { ingestAll } from '../ingest/runner.js';
 import { PoliteHttp } from '../ingest/http.js';
+import { processNewJobs, sendPendingEmails } from '../notify/pipeline.js';
 
 const [cmd, ...rest] = process.argv.slice(2);
 const flag = (n: string) => { const i = rest.indexOf(`--${n}`); return i >= 0 ? rest[i + 1] : undefined; };
@@ -36,6 +38,11 @@ if (cmd === 'detect') {
   const results = await ingestAll({ companySlug: flag('company'), sourceId: flag('source') ? Number(flag('source')) : undefined });
   for (const r of results) console.log(`source ${r.sourceId}: ${r.ok ? 'ok' : 'FAILED'} found=${r.found} new=${r.added} updated=${r.updated} expired=${r.expired} skipped=${r.skipped}${r.error ? ` (${r.error})` : ''}`);
   if (!results.length) console.log('No enabled sources. Run "detect" or "add" first.');
+  const n = await processNewJobs(results.flatMap((r) => r.newJobIds));
+  console.log(`notifications: ${n.matched} matches, ${n.emails} emails sent, ${n.failed} failed`);
+} else if (cmd === 'digest') {
+  const d = await sendPendingEmails('daily');
+  console.log(`digests: ${d.emails} sent to ${d.users} people, ${d.failed} failed`);
 } else if (cmd === 'status') {
   const { rows } = await query(
     `select s.id, c.name, s.type, s.enabled, s.last_status, s.last_checked_at,
