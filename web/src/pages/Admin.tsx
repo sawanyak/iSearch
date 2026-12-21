@@ -4,7 +4,7 @@ import { Badge } from '../components/ui';
 
 type Tab = 'overview' | 'sources' | 'companies';
 const TABS: [Tab, string][] = [['overview', 'Overview'], ['sources', 'Sources'], ['companies', 'Companies']];
-const SOURCE_TYPES = ['greenhouse', 'lever', 'workable', 'jsonld'];
+const SOURCE_TYPES = ['greenhouse', 'lever', 'workable', 'jsonld', 'mihcm', 'rootcode', 'workday', 'smartrecruiters'];
 const failing = (s: AdminSource) => !!s.last_status && !s.last_status.startsWith('ok');
 const msg = (e: unknown) => (e instanceof ApiError ? e.message : 'Something went wrong. Try again.');
 
@@ -252,7 +252,7 @@ function AddCompany({ onDone }: { onDone: () => void }) {
 }
 
 function Manage({ c, onChanged }: { c: AdminCompany; onChanged: () => void }) {
-  const [f, setF] = useState({ website: c.website ?? '', careers_url: c.careers_url ?? '', headquarters: c.headquarters ?? '', review_note: c.review_note ?? '' });
+  const [f, setF] = useState({ name: c.name, website: c.website ?? '', careers_url: c.careers_url ?? '', headquarters: c.headquarters ?? '', review_note: c.review_note ?? '' });
   const [type, setType] = useState('greenhouse');
   const [url, setUrl] = useState('');
   const [note, setNote] = useState<{ text: string; bad?: boolean } | null>(null);
@@ -262,7 +262,7 @@ function Manage({ c, onChanged }: { c: AdminCompany; onChanged: () => void }) {
   async function save(e: React.FormEvent) {
     e.preventDefault(); setNote(null);
     try {
-      await api(`/admin/companies/${c.id}`, { method: 'PATCH', body: { website: f.website || null, careers_url: f.careers_url || null, headquarters: f.headquarters || null, review_note: f.review_note || null } });
+      await api(`/admin/companies/${c.id}`, { method: 'PATCH', body: { name: f.name.trim(), website: f.website || null, careers_url: f.careers_url || null, headquarters: f.headquarters || null, review_note: f.review_note || null } });
       setNote({ text: 'Saved.' }); onChanged();
     } catch (x) { setNote({ text: msg(x), bad: true }); }
   }
@@ -275,7 +275,7 @@ function Manage({ c, onChanged }: { c: AdminCompany; onChanged: () => void }) {
     setBusy(true); setNote(null);
     try {
       const r = await api<{ sources: { type: string; url: string }[]; note?: string }>(`/admin/companies/${c.id}/detect`, { method: 'POST' });
-      setNote({ text: r.sources.length ? `Found ${r.sources.length}: ${r.sources.map((s) => s.type).join(', ')}. Added to Sources.` : `Nothing found${r.note ? `: ${r.note}` : ''}.`, bad: !r.sources.length });
+      setNote({ text: r.sources.length ? `Found ${r.sources.length}: ${r.sources.map((s) => s.type).join(', ')}. Added to Sources.` : `Nothing found${r.note ? `: ${r.note.replace(/\.$/, '')}` : ''}.`, bad: !r.sources.length });
       onChanged();
     } catch (x) { setNote({ text: msg(x), bad: true }); }
     setBusy(false);
@@ -284,6 +284,8 @@ function Manage({ c, onChanged }: { c: AdminCompany; onChanged: () => void }) {
   return (
     <div className="mt-4 grid gap-6 border-t border-slate-100 pt-4 md:grid-cols-2">
       <form onSubmit={save} className="space-y-3">
+        <div><label className="label" htmlFor={`nm${c.id}`}>Company name</label><input id={`nm${c.id}`} className="input" required maxLength={160} value={f.name} onChange={set('name')} />
+          <p className="mt-1 text-xs text-slate-500">The page address stays the same when you rename, so existing links keep working.</p></div>
         <div><label className="label" htmlFor={`w${c.id}`}>Website</label><input id={`w${c.id}`} type="url" className="input" value={f.website} onChange={set('website')} /></div>
         <div><label className="label" htmlFor={`c${c.id}`}>Careers page</label><input id={`c${c.id}`} type="url" className="input" value={f.careers_url} onChange={set('careers_url')} /></div>
         <div><label className="label" htmlFor={`h${c.id}`}>Headquarters</label><input id={`h${c.id}`} className="input" value={f.headquarters} onChange={set('headquarters')} /></div>
@@ -293,7 +295,7 @@ function Manage({ c, onChanged }: { c: AdminCompany; onChanged: () => void }) {
       <div className="space-y-4">
         <div>
           <p className="label">Find job sources automatically</p>
-          <p className="mb-2 text-xs text-slate-500">Reads the careers page and obeys robots.txt. Greenhouse, Lever, Workable and structured job data are recognised.</p>
+          <p className="mb-2 text-xs text-slate-500">Reads the careers page and obeys robots.txt. Greenhouse, Lever, Workable, SmartRecruiters, Workday, MiHCM and structured job data are recognised.</p>
           <button className="btn-ghost" disabled={busy || (!c.website && !c.careers_url)} onClick={detect}>{busy ? 'Looking…' : 'Find sources'}</button>
         </div>
         <form onSubmit={addSource}>

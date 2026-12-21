@@ -200,6 +200,56 @@ describe('admin: sources and crawling', () => {
     const bare = await newCompany(`Admin Bare ${stamp}`);
     expect((await admin.agent.post(`/api/v1/admin/companies/${bare.body.id}/detect`)).status).toBe(422);
   });
+
+  it('renames a company without changing its page address, and rejects an empty name', async () => {
+    const c = await newCompany(`Admin Rename ${stamp}`);
+    const oldSlug = c.body.slug as string;
+    expect((await admin.agent.patch(`/api/v1/admin/companies/${c.body.id}`).send({ name: '   ' })).status).toBe(400);
+    expect((await admin.agent.patch(`/api/v1/admin/companies/${c.body.id}`).send({ name: `  Renamed Co ${stamp}  ` })).status).toBe(200);
+    const page = await request(app).get(`/api/v1/companies/${oldSlug}`);
+    expect(page.status).toBe(200);
+    expect(page.body.name).toBe(`Renamed Co ${stamp}`); // trimmed, and the old address still works
+    expect(page.body.slug).toBe(oldSlug);
+  });
+
+  it('explains a bot-blocked careers site instead of saying nothing was found', async () => {
+    const c = await newCompany(`Admin Blocked ${stamp}`, { website: 'https://blocked.example/', careers_url: 'https://blocked.example/careers' });
+    setAdminHttp(() => fakeHttp({ 'https://blocked.example/careers': { status: 429, body: '<html>We are verifying your browser</html>', headers: { 'content-type': 'text/html' } } }).http);
+    const r = await admin.agent.post(`/api/v1/admin/companies/${c.body.id}/detect`);
+    expect(r.status).toBe(200);
+    expect(r.body.sources).toEqual([]);
+    expect(r.body.note).toMatch(/blocks automated visits/);
+  });
+
+  it('keeps the saved Workday URL (with its location filter) when the site redirects without it', async () => {
+    const saved = 'https://wd5.myworkdaysite.com/recruiting/wdco/site/jobs?locations=abc';
+    const c = await newCompany(`Admin Workday ${stamp}`, { website: 'https://wdco.example/', careers_url: saved });
+    setAdminHttp(() => fakeHttp({
+      [saved]: { status: 302, headers: { location: 'https://wd5.myworkdaysite.com/recruiting/wdco/site/jobs' } },
+      'https://wd5.myworkdaysite.com/recruiting/wdco/site/jobs': { body: '<html></html>', headers: { 'content-type': 'text/html' } },
+    }).http);
+    const r = await admin.agent.post(`/api/v1/admin/companies/${c.body.id}/detect`);
+    expect(r.status).toBe(200);
+    expect(r.body.sources).toEqual([{ type: 'workday', url: saved }]);
+    expect((await query('select url from company_sources where company_id = $1', [c.body.id])).rows).toEqual([{ url: saved }]);
+  });
+
+  it('finds jobs when only the individual job pages carry structured data (listing page has none)', async () => {
+    const c = await newCompany(`Admin Listing ${stamp}`, { website: 'https://listing.example/', careers_url: 'https://listing.example/jobs' });
+    const html = { 'content-type': 'text/html' };
+    const posting = (t: string) => `<html><script type="application/ld+json">${JSON.stringify({ '@type': 'JobPosting', title: t, identifier: t, description: '<p>Build things</p>', jobLocation: { address: { addressLocality: 'Colombo' } } })}</script></html>`;
+    setAdminHttp(() => fakeHttp({
+      'https://listing.example/jobs': { body: '<html><a href="/jobs/1-dev">Dev</a><a href="/jobs/2-qa">QA</a><a href="/about">About</a></html>', headers: html },
+      'https://listing.example/jobs/1-dev': { body: posting('Developer'), headers: html },
+      'https://listing.example/jobs/2-qa': { body: posting('QA Engineer'), headers: html },
+    }).http);
+    const r = await admin.agent.post(`/api/v1/admin/companies/${c.body.id}/detect`);
+    expect(r.status).toBe(200);
+    expect(r.body.sources).toEqual([{ type: 'jsonld', url: 'https://listing.example/jobs' }]);
+    const src = (await admin.agent.get('/api/v1/admin/sources')).body.items.find((x: any) => x.company_id === c.body.id);
+    await admin.agent.post(`/api/v1/admin/sources/${src.id}/run`);
+    expect((await request(app).get(`/api/v1/companies/${c.body.slug}`)).body.jobs.map((j: any) => j.title).sort()).toEqual(['Developer', 'QA Engineer']);
+  });
 });
 
 describe('sessions', () => {

@@ -103,7 +103,7 @@ The same things are available on the command line from `api/`:
 
 ```bash
 npm run ingest -- detect --limit 20                        # look for sources on companies that have none
-npm run ingest -- add <company-slug> greenhouse <url>      # add one by hand (greenhouse, lever, workable, jsonld)
+npm run ingest -- add <company-slug> greenhouse <url>      # add one by hand (greenhouse, lever, workable, jsonld, mihcm, rootcode, workday, smartrecruiters)
 npm run ingest -- run                                      # fetch everything now, then send alerts
 npm run ingest -- status                                   # sources and their last result
 npm run ingest -- digest                                   # send the daily digest emails now

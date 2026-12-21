@@ -112,6 +112,26 @@ export class PoliteHttp {
   }
 
   /**
+   * POST a JSON body and read a JSON answer from a site's own endpoint (the one its careers page calls itself).
+   * Not a documented third-party API, so robots.txt applies. No redirects are followed.
+   */
+  async postJson<T = any>(url: string, body: unknown): Promise<T> {
+    const u = new URL(url);
+    this.assertUrl(u);
+    if (!(await this.robotsAllowed(u.href))) throw new BlockedError(`robots.txt disallows ${u.href}`);
+    await this.throttle(u.host, await this.crawlDelay(u));
+    const res = await this.f(u, {
+      method: 'POST',
+      redirect: 'manual',
+      headers: { 'User-Agent': this.ua, Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(this.timeout),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status} from ${u.host}`);
+    return JSON.parse(await this.readCapped(res)) as T;
+  }
+
+  /**
    * Fetch a documented public JSON API (Greenhouse, Lever, Workable job-board endpoints).
    * These exist for third parties to read, so robots.txt does not apply to them, but we still
    * identify ourselves and rate-limit.

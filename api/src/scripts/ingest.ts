@@ -1,6 +1,6 @@
 // Usage (from api/):
 //   npm run ingest -- detect [--company <slug>] [--limit N]   find job sources on company sites (obeys robots.txt)
-//   npm run ingest -- add <company-slug> <greenhouse|lever|workable|jsonld> <url>
+//   npm run ingest -- add <company-slug> <greenhouse|lever|workable|jsonld|mihcm|rootcode|workday|smartrecruiters> <url>
 //   npm run ingest -- run [--company <slug>] [--source <id>]  fetch jobs from enabled sources
 //   npm run ingest -- digest                                   send the daily digest emails now
 //   npm run ingest -- status                                   show sources and latest run results
@@ -27,8 +27,8 @@ if (cmd === 'detect') {
   }
 } else if (cmd === 'add') {
   const [slug, type, url] = rest;
-  if (!slug || !type || !url || !/^(greenhouse|lever|workable|jsonld)$/.test(type) || !/^https?:\/\//.test(url)) {
-    console.error('Usage: add <company-slug> <greenhouse|lever|workable|jsonld> <https-url>'); process.exit(1);
+  if (!slug || !type || !url || !/^(greenhouse|lever|workable|jsonld|mihcm|rootcode|workday|smartrecruiters)$/.test(type) || !/^https?:\/\//.test(url)) {
+    console.error('Usage: add <company-slug> <greenhouse|lever|workable|jsonld|mihcm|rootcode|workday|smartrecruiters> <https-url>'); process.exit(1);
   }
   const c = await query<{ id: number }>('select id from companies where slug = $1', [slug]);
   if (!c.rows[0]) { console.error('No such company'); process.exit(1); }

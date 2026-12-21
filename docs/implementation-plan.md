@@ -52,7 +52,7 @@ One repo, three folders: `web/`, `api/` (includes the worker as a separate entry
 - `profiles` (user_id, full_name, university, graduation_year, work_modes[], job_types[], locations[], notify_channel, digest_frequency)
 - `profile_roles` / `profile_skills` (many-to-many with `roles` and `skills` lookup tables)
 - `companies` (id, name, slug, website, careers_url, description, size, founded_year, headquarters, industries[], tech_stack[], logo_url, verified, active)
-- `company_sources` (id, company_id, type [`greenhouse`|`lever`|`workable`|`jsonld`|`rss`], url, robots_allowed, last_checked_at, last_status, enabled)
+- `company_sources` (id, company_id, type [`greenhouse`|`lever`|`workable`|`jsonld`|`mihcm`|`rootcode`|`workday`|`smartrecruiters`|`rss`], url, robots_allowed, last_checked_at, last_status, enabled)
 - `jobs` (id, company_id, source_id, external_id, title, normalized_role, description, location, work_mode, job_type, level, skills[], apply_url, posted_at, first_seen_at, last_seen_at, status [`active`|`expired`], content_hash, search_vector)
 - `notifications` (id, user_id, job_id, channel, status, created_at, read_at)
 - `applications` (id, user_id, job_id nullable, company_name, job_title, apply_url, status [`saved`|`applied`|`interview`|`offer`|`rejected`|`withdrawn`], applied_at, notes, reminder_at)
