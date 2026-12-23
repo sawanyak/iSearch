@@ -149,7 +149,7 @@ If you add a Content-Security-Policy to the static site, allow `fonts.googleapis
 1. Register your own account on the site, then make it an admin on the server:
    `node dist/scripts/makeAdmin.js you@example.com`
 2. Open **Admin > Companies**. About 30 entries are hidden because they look like banks, campuses or call centres, and all are unverified. Review, verify, and hide or show as appropriate.
-3. For each company you want jobs from, use **Find sources** or add a source by hand, then **Fetch now** on the Sources tab. Only add sources you are comfortable fetching: the crawler obeys `robots.txt`, but you should also read a site's terms. The unattended schedule then keeps them fresh every 6 hours.
+3. For each company you want jobs from, use **Find sources** or add a source by hand, then **Fetch now** on the Sources tab. Only add sources you are comfortable fetching: the crawler obeys `robots.txt`, but you should also read a site's terms. The unattended schedule then keeps them fresh once a day.
 4. Sign up a second test account, fill a profile, and confirm an alert email really arrives (and is not in spam) before inviting anyone.
 5. Check **Admin > Overview** shows no demo jobs and no failing sources.
 

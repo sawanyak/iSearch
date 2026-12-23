@@ -15,8 +15,9 @@ await boss.createQueue(QUEUE);
 await boss.createQueue(DIGEST);
 await boss.createQueue(REMINDERS);
 
-// Every 6 hours. pg-boss makes sure only one worker runs a given tick, even with several workers started.
-await boss.schedule(QUEUE, '0 */6 * * *');
+// Once every 24 hours, at 02:00 Sri Lanka time (done well before the 08:00 digest). pg-boss makes sure only one
+// worker runs a given tick, even with several workers started.
+await boss.schedule(QUEUE, '0 2 * * *', null, { tz: 'Asia/Colombo' });
 // Daily digest at 08:00 Sri Lanka time.
 await boss.schedule(DIGEST, '0 8 * * *', null, { tz: 'Asia/Colombo' });
 // Application reminders: checked hourly.
@@ -42,7 +43,7 @@ await boss.work(REMINDERS, async () => {
   if (r.due) console.log(`[reminders] ${r.due} due, ${r.emails} emails sent, ${r.failed} failed`);
 });
 
-console.log('Worker running: ingestion every 6 hours, daily digest at 08:00 Asia/Colombo, reminders hourly');
+console.log('Worker running: ingestion daily at 02:00 Asia/Colombo, daily digest at 08:00 Asia/Colombo, reminders hourly');
 const stop = async () => { await boss.stop({ graceful: true }); process.exit(0); };
 process.on('SIGINT', stop);
 process.on('SIGTERM', stop);

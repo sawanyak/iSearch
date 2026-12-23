@@ -52,7 +52,7 @@ One repo, three folders: `web/`, `api/` (includes the worker as a separate entry
 - `profiles` (user_id, full_name, university, graduation_year, work_modes[], job_types[], locations[], notify_channel, digest_frequency)
 - `profile_roles` / `profile_skills` (many-to-many with `roles` and `skills` lookup tables)
 - `companies` (id, name, slug, website, careers_url, description, size, founded_year, headquarters, industries[], tech_stack[], logo_url, verified, active)
-- `company_sources` (id, company_id, type [`greenhouse`|`lever`|`workable`|`jsonld`|`mihcm`|`rootcode`|`workday`|`smartrecruiters`|`rss`], url, robots_allowed, last_checked_at, last_status, enabled)
+- `company_sources` (id, company_id, type [`greenhouse`|`lever`|`workable`|`jsonld`|`mihcm`|`rootcode`|`workday`|`smartrecruiters`|`custom`|`rss`], url, robots_allowed, last_checked_at, last_status, enabled)
 - `jobs` (id, company_id, source_id, external_id, title, normalized_role, description, location, work_mode, job_type, level, skills[], apply_url, posted_at, first_seen_at, last_seen_at, status [`active`|`expired`], content_hash, search_vector)
 - `notifications` (id, user_id, job_id, channel, status, created_at, read_at)
 - `applications` (id, user_id, job_id nullable, company_name, job_title, apply_url, status [`saved`|`applied`|`interview`|`offer`|`rejected`|`withdrawn`], applied_at, notes, reminder_at)
@@ -66,7 +66,7 @@ Indexes: GIN on `jobs.search_vector` and `skills`, unique `(source_id, external_
 1. **Company seeding.** Build a CSV of Sri Lankan IT companies (name, website, careers URL) from public directories such as SLASSCOM member lists, with each source checked manually. Admin import command loads it. This is the part that needs your help or review.
 2. **Source detection.** For each careers URL, a one-off detector looks for a Greenhouse/Lever/Workable board, then JSON-LD `JobPosting`, then an RSS feed. If none is found, the company is listed with a link to its careers page only.
 3. **Permission checks.** Before each crawl, fetch and honour `robots.txt`, use a clear User-Agent with a contact URL, rate limit (1 request per few seconds per host), and respect HTTP caching headers. Sources with a disallow are disabled and flagged.
-4. **Schedule.** Every 6 hours per source (configurable).
+4. **Schedule.** Once a day (02:00 Sri Lanka time).
 5. **Normalise.** Map to the `jobs` schema, infer role, level, work mode and skills with keyword rules.
 6. **Dedupe.** `(source_id, external_id)` first, then a hash of company + title + location.
 7. **Expiry.** A job not seen in 2 consecutive successful runs is marked `expired` and hidden from search; the tracker still shows it as "no longer listed". Also honour `validThrough`.

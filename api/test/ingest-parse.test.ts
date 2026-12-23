@@ -8,6 +8,7 @@ import { parseMihcm } from '../src/ingest/adapters/mihcm.js';
 import { fetchSmartRecruiters, smartRecruitersCompany } from '../src/ingest/adapters/smartrecruiters.js';
 import { fetchWorkday, parseWorkdayUrl } from '../src/ingest/adapters/workday.js';
 import { fetchRootcode, parseRootcode, rootcodeSlug } from '../src/ingest/adapters/rootcode.js';
+import { fetchCustom, parseJrc } from '../src/ingest/adapters/custom.js';
 import { detectInHtml } from '../src/ingest/detect.js';
 import { fakeHttp } from './helpers.js';
 
@@ -274,5 +275,33 @@ describe('SmartRecruiters', () => {
     expect(detectInHtml('<html></html>', 'https://jobs.smartrecruiters.com/IFS1')).toEqual([{ type: 'smartrecruiters', url: 'https://jobs.smartrecruiters.com/IFS1' }]);
     expect(detectInHtml('<a href="https://jobs.smartrecruiters.com/Acme1/123-dev">Dev</a><a href="https://jobs.smartrecruiters.com/Acme1/456-qa">QA</a>', 'https://acme.example/careers'))
       .toEqual([{ type: 'smartrecruiters', url: 'https://jobs.smartrecruiters.com/Acme1' }]);
+  });
+});
+
+describe('hand-written careers pages (JRC Software)', () => {
+  const URL_ = 'https://www.jrcsoftware.com/careers.html';
+  const card = (id: string, title: string) => `<details class="position-card-expanded" id="${id}"><summary><h3 class="position-title">${title}</h3></summary>
+    <div class="position-accordion-body"><div class="position-meta"><span class="position-tag">Full Time</span><span class="position-tag">On Site</span></div>
+    <p>Write <b>Java</b> code.</p><div><p>Send Your Resume to</p><a href="mailto:careers@jrcsoftware.com">careers@jrcsoftware.com</a></div></div></details>`;
+  const page = `<body><!-- <p>We're Not Hiring Today</p> ${card('old', 'Commented Out')} --><section>${card('intern-se', 'Intern - Software Engineer')}${card('pm', 'Project Manager')}</section></body>`;
+
+  it('reads live openings, ignores commented-out ones, and links to each opening on the page', () => {
+    const jobs = parseJrc(page, `${URL_}#top`);
+    expect(jobs.map((j) => j.title)).toEqual(['Intern - Software Engineer', 'Project Manager']);
+    expect(jobs[0]).toMatchObject({ externalId: 'intern-se', location: 'Sri Lanka', applyUrl: `${URL_}#intern-se` });
+    expect(jobs[0].description).toBe('Full Time · On Site\n\nWrite Java code.');
+  });
+
+  it('accepts an empty board only when the page says it is not hiring', () => {
+    expect(parseJrc("<body><p>We're Not Hiring Today</p></body>", URL_)).toEqual([]);
+    expect(() => parseJrc('<body><p>New design</p></body>', URL_)).toThrow(/layout/);
+  });
+
+  it('is fetched and detected only for supported sites', async () => {
+    const { http } = fakeHttp({ [URL_]: { body: page, headers: { 'content-type': 'text/html' } } });
+    expect(await fetchCustom(http, URL_)).toHaveLength(2);
+    await expect(fetchCustom(http, 'https://example.com/careers')).rejects.toThrow(/No reader/);
+    expect(detectInHtml('<html></html>', URL_)).toEqual([{ type: 'custom', url: URL_ }]);
+    expect(detectInHtml('<html></html>', 'https://notjrcsoftware.com/careers.html')).toEqual([]);
   });
 });

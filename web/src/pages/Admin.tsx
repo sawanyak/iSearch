@@ -4,7 +4,7 @@ import { Badge } from '../components/ui';
 
 type Tab = 'overview' | 'sources' | 'companies';
 const TABS: [Tab, string][] = [['overview', 'Overview'], ['sources', 'Sources'], ['companies', 'Companies']];
-const SOURCE_TYPES = ['greenhouse', 'lever', 'workable', 'jsonld', 'mihcm', 'rootcode', 'workday', 'smartrecruiters'];
+const SOURCE_TYPES = ['greenhouse', 'lever', 'workable', 'jsonld', 'mihcm', 'rootcode', 'workday', 'smartrecruiters', 'custom'];
 const failing = (s: AdminSource) => !!s.last_status && !s.last_status.startsWith('ok');
 const msg = (e: unknown) => (e instanceof ApiError ? e.message : 'Something went wrong. Try again.');
 

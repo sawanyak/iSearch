@@ -9,6 +9,7 @@ import { fetchMihcm } from './adapters/mihcm.js';
 import { fetchRootcode } from './adapters/rootcode.js';
 import { fetchWorkday } from './adapters/workday.js';
 import { fetchSmartRecruiters } from './adapters/smartrecruiters.js';
+import { fetchCustom } from './adapters/custom.js';
 import { BlockedError, PoliteHttp } from './http.js';
 import type { NormalizedJob, Source } from './types.js';
 
@@ -30,6 +31,7 @@ async function fetchJobs(http: PoliteHttp, s: Source): Promise<NormalizedJob[]> 
     case 'rootcode': return fetchRootcode(http, s.url);
     case 'workday': return fetchWorkday(http, s.url);
     case 'smartrecruiters': return fetchSmartRecruiters(http, s.url);
+    case 'custom': return fetchCustom(http, s.url);
     default: throw new Error(`Source type "${s.type}" is not supported yet`);
   }
 }

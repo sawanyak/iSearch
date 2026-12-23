@@ -3,6 +3,7 @@ import { query } from '../db.js';
 import { fetchJsonLd, parseJsonLd } from './adapters/jsonld.js';
 import { parseWorkdayUrl } from './adapters/workday.js';
 import { smartRecruitersCompany } from './adapters/smartrecruiters.js';
+import { customSite } from './adapters/custom.js';
 import { PoliteHttp } from './http.js';
 import type { SourceType } from './types.js';
 
@@ -44,6 +45,9 @@ export function detectInHtml(html: string, pageUrl: string): Detected {
     const id = smartRecruitersCompany(link);
     if (id) out.set(`smartrecruiters:${id.toLowerCase()}`, { type: 'smartrecruiters', url: `https://jobs.smartrecruiters.com/${id}` });
   }
+  // Sites with their own hand-written careers page and a reader for it.
+  const own = customSite(pageUrl);
+  if (own) out.set('custom', { type: 'custom', url: own.url });
   // Rootcode's careers page is a single-page app that loads openings from its own /api/jobs endpoint.
   try {
     const host = new URL(pageUrl).hostname.replace(/^www\./, '');

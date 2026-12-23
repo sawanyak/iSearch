@@ -97,13 +97,13 @@ Brevo only sends from senders you have verified, so use a verified address in `M
 
 ## Adding real jobs
 
-The company list starts with no job sources. From the **Admin > Companies** page, open a company and either press **Find sources** (reads its careers page, obeys `robots.txt`) or add one by hand, for example a Greenhouse board `https://boards.greenhouse.io/<company>`. Then **Admin > Sources > Fetch now**. The worker repeats this every 6 hours.
+The company list starts with no job sources. From the **Admin > Companies** page, open a company and either press **Find sources** (reads its careers page, obeys `robots.txt`) or add one by hand, for example a Greenhouse board `https://boards.greenhouse.io/<company>`. Then **Admin > Sources > Fetch now**. The worker repeats this once a day.
 
 The same things are available on the command line from `api/`:
 
 ```bash
 npm run ingest -- detect --limit 20                        # look for sources on companies that have none
-npm run ingest -- add <company-slug> greenhouse <url>      # add one by hand (greenhouse, lever, workable, jsonld, mihcm, rootcode, workday, smartrecruiters)
+npm run ingest -- add <company-slug> greenhouse <url>      # add one by hand (greenhouse, lever, workable, jsonld, mihcm, rootcode, workday, smartrecruiters, custom)
 npm run ingest -- run                                      # fetch everything now, then send alerts
 npm run ingest -- status                                   # sources and their last result
 npm run ingest -- digest                                   # send the daily digest emails now
@@ -119,7 +119,7 @@ The company list is a draft. Roughly 30 entries (banks, campuses, call centres) 
 
 | When | What |
 |---|---|
-| Every 6 hours | Fetch all enabled sources, close vanished jobs, match new jobs to people, send instant alerts |
+| Daily, 02:00 Sri Lanka time | Fetch all enabled sources, close vanished jobs, match new jobs to people, send instant alerts |
 | 08:00 Sri Lanka time | Send daily-digest emails |
 | Hourly | Send application reminders that have come due |
 

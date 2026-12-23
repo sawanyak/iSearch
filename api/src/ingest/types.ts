@@ -9,6 +9,6 @@ export type NormalizedJob = {
   remote?: boolean; // source explicitly says remote
 };
 
-export type SourceType = 'greenhouse' | 'lever' | 'workable' | 'jsonld' | 'rss' | 'mihcm' | 'rootcode' | 'workday' | 'smartrecruiters';
+export type SourceType = 'greenhouse' | 'lever' | 'workable' | 'jsonld' | 'rss' | 'mihcm' | 'rootcode' | 'workday' | 'smartrecruiters' | 'custom';
 
 export type Source = { id: number; company_id: number; type: SourceType; url: string };

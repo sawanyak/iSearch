@@ -19,7 +19,7 @@ export const setAdminHttp = (f: (() => PoliteHttp) | null) => { makeHttp = f ?? 
 // Crawling is slow and hits other people's servers: cap how often one admin can trigger it.
 const crawlLimiter = rateLimit({ windowMs: 60 * 1000, limit: 20, standardHeaders: true, legacyHeaders: false, keyGenerator: (req) => String(req.userId) });
 
-const SOURCE_TYPES = ['greenhouse', 'lever', 'workable', 'jsonld', 'mihcm', 'rootcode', 'workday', 'smartrecruiters'] as const;
+const SOURCE_TYPES = ['greenhouse', 'lever', 'workable', 'jsonld', 'mihcm', 'rootcode', 'workday', 'smartrecruiters', 'custom'] as const;
 const httpUrl = z.string().trim().max(2000).url().refine((u) => /^https?:\/\//i.test(u), 'Must be an http(s) link');
 const idOf = (v: string | string[]) => { const n = Number(v); return Number.isInteger(n) && n > 0 ? n : null; };
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
