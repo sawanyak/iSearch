@@ -3,12 +3,14 @@
 //   npm run ingest -- add <company-slug> <greenhouse|lever|workable|jsonld|mihcm|rootcode|workday|smartrecruiters|custom> <url>
 //   npm run ingest -- run [--company <slug>] [--source <id>]  fetch jobs from enabled sources
 //   npm run ingest -- digest                                   send the daily digest emails now
+//   npm run ingest -- reminders                                send due application reminders now
 //   npm run ingest -- status                                   show sources and latest run results
 import { pool, query } from '../db.js';
 import { detectCompany } from '../ingest/detect.js';
 import { ingestAll } from '../ingest/runner.js';
 import { PoliteHttp } from '../ingest/http.js';
 import { processNewJobs, sendPendingEmails } from '../notify/pipeline.js';
+import { sendDueReminders } from '../notify/reminders.js';
 
 const [cmd, ...rest] = process.argv.slice(2);
 const flag = (n: string) => { const i = rest.indexOf(`--${n}`); return i >= 0 ? rest[i + 1] : undefined; };
@@ -43,6 +45,9 @@ if (cmd === 'detect') {
 } else if (cmd === 'digest') {
   const d = await sendPendingEmails('daily');
   console.log(`digests: ${d.emails} sent to ${d.users} people, ${d.failed} failed`);
+} else if (cmd === 'reminders') {
+  const r = await sendDueReminders();
+  console.log(`reminders: ${r.due} due, ${r.emails} emails sent, ${r.failed} failed`);
 } else if (cmd === 'status') {
   const { rows } = await query(
     `select s.id, c.name, s.type, s.enabled, s.last_status, s.last_checked_at,
@@ -50,6 +55,6 @@ if (cmd === 'detect') {
      from company_sources s join companies c on c.id = s.company_id order by s.id`);
   console.table(rows);
 } else {
-  console.log('Commands: detect | add | run | status (see the header of this file)');
+  console.log('Commands: detect | add | run | digest | reminders | status (see the header of this file)');
 }
 await pool.end();

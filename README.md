@@ -172,4 +172,4 @@ All set in `api/.env` (see `api/.env.example`).
 - Not tested: real Brevo delivery, the tracker's drag-and-drop gesture in every browser, and screen readers beyond basic labelling.
 - The web fonts load from Google Fonts. Self-host them if you do not want visitors' browsers contacting Google.
 
-See [docs/deployment.md](docs/deployment.md) to put it on a server.
+See [docs/deployment.md](docs/deployment.md) to host it for free on Vercel, Render and Supabase.

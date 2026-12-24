@@ -1,4 +1,0 @@
-This is a job portal for IT undergraduates. I want to create a website that allows users to view job postings that matches their profile. The user can enter their details such as job role, location, work mode, etc. to their profile. All the IT companies in Sri Lanka should be included in this website. The users can also search companies, company details and thier current job openings. It should have links that redirects to the relevent website to apply for that company. Use webscraping to get infomation from linkedin, other accurate job portals and company website links. The website should be dyanamic as well; it should contain only current and accurate info. The users should get notifications for job matches. User should be able to track applied job roles and manage them.
-
-Tech stack: Postgres, node (for others choose what's suitable)
-Make the design modern and professional
